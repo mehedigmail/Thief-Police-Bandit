@@ -33,11 +33,39 @@
     text-shadow: 0 2px 4px #000000;
     pointer-events: none;
   }
+  #cards {
+    position: fixed;
+    top: 50px;
+    left: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 16px;
+    line-height: 1.6;
+    display: none;
+    pointer-events: none;
+  }
+  #startBtn {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #f1c40f;
+    color: #000000;
+    border: none;
+    border-radius: 30px;
+    padding: 14px 28px;
+    font-size: 20px;
+    font-weight: bold;
+  }
 </style>
 </head>
 <body>
   <div id="gameBox"></div>
   <div id="title">চোর পুলিশ ডাকাত বাবু</div>
+  <div id="cards"></div>
+  <button id="startBtn">রাউন্ড শুরু (লটারি)</button>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
@@ -208,15 +236,66 @@
       return group;
     }
 
-    // চারজনকে চারটি চেয়ারে বসানো (প্রথম চেয়ারে পুলিশ)
-    for (var j = 0; j < 4; j++) {
-      var person = makeCharacter(j === 0);
-      var a = chairAngles[j];
-      person.position.set(Math.cos(a) * 2.6, 0.4, Math.sin(a) * 2.6);
-      // টেবিলের দিকে মুখ করানো
-      person.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a));
-      scene.add(person);
+    // খেলোয়াড়দের নাম (চেয়ার ১ থেকে ৪)
+    var playerNames = ['আপনি', 'বট ২', 'বট ৩', 'বট ৪'];
+    var roleNames = {
+      police: 'পুলিশ',
+      thief: 'চোর',
+      bandit: 'ডাকাত',
+      safe: 'সেফ'
+    };
+
+    var people = [];
+
+    // চারজনকে চেয়ারে বসানো (policeIndex নম্বর চেয়ারে পুলিশ)
+    function placeCharacters(policeIndex) {
+      for (var k = 0; k < people.length; k++) {
+        scene.remove(people[k]);
+      }
+      people = [];
+      for (var j = 0; j < 4; j++) {
+        var person = makeCharacter(j === policeIndex);
+        var a = chairAngles[j];
+        person.position.set(Math.cos(a) * 2.6, 0.4, Math.sin(a) * 2.6);
+        person.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a));
+        scene.add(person);
+        people.push(person);
+      }
     }
+
+    // শুরুতে সবাই সাধারণ পোশাকে
+    placeCharacters(-1);
+
+    // লটারি
+    function shuffle(arr) {
+      for (var n = arr.length - 1; n > 0; n--) {
+        var m = Math.floor(Math.random() * (n + 1));
+        var t = arr[n];
+        arr[n] = arr[m];
+        arr[m] = t;
+      }
+      return arr;
+    }
+
+    function startLottery() {
+      var roles = shuffle(['police', 'thief', 'bandit', 'safe']);
+      var policeIndex = roles.indexOf('police');
+      var safeIndex = roles.indexOf('safe');
+
+      placeCharacters(policeIndex);
+
+      var html = '';
+      html += '<b>পুলিশ (সবাই জানে):</b> ' + playerNames[policeIndex] + '<br>';
+      html += '<b>সেফ (সবাই জানে):</b> ' + playerNames[safeIndex] + '<br>';
+      html += '<b>বাকি দুইজন:</b> চোর ও ডাকাত (গোপন)<br>';
+      html += '<b>আপনার ভূমিকা:</b> ' + roleNames[roles[0]];
+
+      var box = document.getElementById('cards');
+      box.innerHTML = html;
+      box.style.display = 'block';
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startLottery);
 
     // ক্যামেরা ধীরে ঘুরবে
     var time = 0;
