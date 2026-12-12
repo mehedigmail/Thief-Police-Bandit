@@ -106,14 +106,116 @@
 
     // চারটি চেয়ার
     var chairColors = [0xe74c3c, 0x3498db, 0xf1c40f, 0x9b59b6];
+    var chairAngles = [];
     for (var i = 0; i < 4; i++) {
       var angle = i * Math.PI / 2 + Math.PI / 4;
+      chairAngles.push(angle);
       var chair = new THREE.Mesh(
         new THREE.BoxGeometry(0.8, 0.8, 0.8),
         new THREE.MeshLambertMaterial({ color: chairColors[i] })
       );
       chair.position.set(Math.cos(angle) * 2.6, 0.4, Math.sin(angle) * 2.6);
       scene.add(chair);
+    }
+
+    // কার্টুন চরিত্র বানানোর ফাংশন
+    function makeCharacter(isPolice) {
+      var group = new THREE.Group();
+
+      var skinMat = new THREE.MeshLambertMaterial({ color: 0xffdbac });
+      var hairMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
+      var shirtColor = isPolice ? 0x1f3a93 : 0x2f6fdb;
+      var pantsColor = isPolice ? 0x1b1b1b : 0x222222;
+      var shirtMat = new THREE.MeshLambertMaterial({ color: shirtColor });
+      var pantsMat = new THREE.MeshLambertMaterial({ color: pantsColor });
+      var shoeMat = new THREE.MeshLambertMaterial({ color: isPolice ? 0x000000 : 0xeeeeee });
+
+      // শরীর
+      var body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.8, 0.4), shirtMat);
+      body.position.y = 1.5;
+      group.add(body);
+
+      // মাথা
+      var head = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), skinMat);
+      head.position.y = 2.2;
+      group.add(head);
+
+      // চুল
+      var hair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.37, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+        hairMat
+      );
+      hair.position.y = 2.25;
+      group.add(hair);
+
+      // চোখ
+      var eyeMat = new THREE.MeshLambertMaterial({ color: 0x000000 });
+      var eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), eyeMat);
+      eyeL.position.set(-0.12, 2.25, 0.32);
+      group.add(eyeL);
+      var eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), eyeMat);
+      eyeR.position.set(0.12, 2.25, 0.32);
+      group.add(eyeR);
+
+      // হাত
+      var armL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), shirtMat);
+      armL.position.set(-0.45, 1.5, 0.1);
+      group.add(armL);
+      var armR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), shirtMat);
+      armR.position.set(0.45, 1.5, 0.1);
+      group.add(armR);
+
+      // পা (বসা অবস্থায় সামনে)
+      var legL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.25, 0.7), pantsMat);
+      legL.position.set(-0.18, 1.0, 0.3);
+      group.add(legL);
+      var legR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.25, 0.7), pantsMat);
+      legR.position.set(0.18, 1.0, 0.3);
+      group.add(legR);
+
+      // জুতা
+      var shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.3), shoeMat);
+      shoeL.position.set(-0.18, 0.9, 0.7);
+      group.add(shoeL);
+      var shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.3), shoeMat);
+      shoeR.position.set(0.18, 0.9, 0.7);
+      group.add(shoeR);
+
+      // পুলিশের ক্যাপ ও ব্যাজ
+      if (isPolice) {
+        var capTop = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.33, 0.38, 0.2, 16),
+          new THREE.MeshLambertMaterial({ color: 0x1f3a93 })
+        );
+        capTop.position.y = 2.55;
+        group.add(capTop);
+
+        var capBrim = new THREE.Mesh(
+          new THREE.BoxGeometry(0.5, 0.05, 0.3),
+          new THREE.MeshLambertMaterial({ color: 0x000000 })
+        );
+        capBrim.position.set(0, 2.45, 0.35);
+        group.add(capBrim);
+
+        var badge = new THREE.Mesh(
+          new THREE.BoxGeometry(0.15, 0.15, 0.05),
+          new THREE.MeshLambertMaterial({ color: 0xffd700 })
+        );
+        badge.position.set(0.2, 1.65, 0.22);
+        group.add(badge);
+      }
+
+      return group;
+    }
+
+    // চারজনকে চারটি চেয়ারে বসানো (প্রথম চেয়ারে পুলিশ)
+    for (var j = 0; j < 4; j++) {
+      var person = makeCharacter(j === 0);
+      var a = chairAngles[j];
+      person.position.set(Math.cos(a) * 2.6, 0.4, Math.sin(a) * 2.6);
+      // টেবিলের দিকে মুখ করানো
+      person.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a));
+      scene.add(person);
     }
 
     // ক্যামেরা ধীরে ঘুরবে
