@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player profile storing level, currency, avatar, settings, and stats.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the player." },
+        "displayName": { "type": "string", "description": "Bengali or custom display name." },
+        "avatarId": { "type": "string", "description": "Selected avatar identifier." },
+        "equippedFrameId": { "type": "string", "description": "Equipped shop frame identifier." },
+        "level": { "type": "integer", "description": "Player level starting at 1; +1 on 5-round match win." },
+        "coins": { "type": "integer", "description": "In-game coins balance." },
+        "diamonds": { "type": "integer", "description": "In-game diamonds balance." },
+        "totalMatches": { "type": "integer", "description": "Total completed matches." },
+        "totalWins": { "type": "integer", "description": "Total match wins." },
+        "totalPoints": { "type": "integer", "description": "Cumulative career points." },
+        "friendCode": { "type": "string", "description": "Short 6-character code for adding friends." },
+        "ownedShopItems": { "type": "array", "description": "Purchased shop item IDs (max 30)." },
+        "lastDailyRewardMs": { "type": "integer", "description": "Epoch millis of last daily reward claim." },
+        "soundEnabled": { "type": "boolean", "description": "SFX toggle." },
+        "musicEnabled": { "type": "boolean", "description": "Background music toggle." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "avatarId", "level", "coins", "diamonds", "friendCode", "createdAt", "updatedAt"]
+    },
+    "FriendEntry": {
+      "title": "FriendEntry",
+      "description": "Friend saved under a user's private friends list.",
+      "type": "object",
+      "properties": {
+        "friendUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarId": { "type": "string" },
+        "level": { "type": "integer" },
+        "friendCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["friendUid", "displayName", "avatarId", "level", "friendCode", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII leaderboard and friend lookup profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarId": { "type": "string" },
+        "equippedFrameId": { "type": "string" },
+        "level": { "type": "integer" },
+        "totalWins": { "type": "integer" },
+        "totalPoints": { "type": "integer" },
+        "friendCode": { "type": "string" },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "avatarId", "level", "totalWins", "totalPoints", "friendCode", "isPublic", "createdAt", "updatedAt"]
+    },
+    "MatchRoom": {
+      "title": "MatchRoom",
+      "description": "Four-player online multiplayer match room.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string" },
+        "mode": { "type": "string", "enum": ["RANDOM", "FRIEND"] },
+        "roomCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["WAITING", "PLAYING", "FINISHED"] },
+        "memberUids": { "type": "array" },
+        "memberCount": { "type": "integer" },
+        "roundNumber": { "type": "integer" },
+        "phase": { "type": "string", "enum": ["LOBBY", "ROLE_REVEAL", "ACTIVE_PLAY", "POLICE_GUESS", "ROUND_RESULT", "MATCH_RESULT"] },
+        "phaseEndsAtMs": { "type": "integer" },
+        "policeUid": { "type": "string" },
+        "safeUid": { "type": "string" },
+        "revealedThiefUid": { "type": "string" },
+        "revealedBanditUid": { "type": "string" },
+        "guessedThiefUid": { "type": "string" },
+        "guessedBanditUid": { "type": "string" },
+        "policeWonRound": { "type": "boolean" },
+        "winnerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostUid", "mode", "roomCode", "status", "memberUids", "memberCount", "roundNumber", "phase", "createdAt", "updatedAt"]
+    },
+    "PrivateRole": {
+      "title": "PrivateRole",
+      "description": "Secret role card readable only by the assigned player.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "playerUid": { "type": "string" },
+        "hostUid": { "type": "string" },
+        "roundNumber": { "type": "integer" },
+        "role": { "type": "string", "enum": ["POLICE", "THIEF", "BANDIT", "SAFE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "playerUid", "hostUid", "roundNumber", "role", "createdAt", "updatedAt"]
+    },
+    "PlayerMatchState": {
+      "title": "PlayerMatchState",
+      "description": "Real-time seat, avatar, position, collected items, and score for one player in a room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "playerUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarId": { "type": "string" },
+        "seatIndex": { "type": "integer" },
+        "memberUids": { "type": "array" },
+        "posX": { "type": "number" },
+        "posY": { "type": "number" },
+        "posZ": { "type": "number" },
+        "yaw": { "type": "number" },
+        "seated": { "type": "boolean" },
+        "collectedItemIds": { "type": "array" },
+        "roundScore": { "type": "integer" },
+        "totalScore": { "type": "integer" },
+        "connected": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "playerUid", "displayName", "avatarId", "seatIndex", "memberUids", "seated", "roundScore", "totalScore", "connected", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only player profile and progression data."
+    },
+    "/users/{userId}/friends/{friendUid}": {
+      "schema": { "$ref": "#/entities/FriendEntry" },
+      "description": "Owner-only saved friends list."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII leaderboard and friend lookup entries."
+    },
+    "/matchRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/MatchRoom" },
+      "description": "Four-player online match rooms."
+    },
+    "/matchRooms/{roomId}/privateRoles/{playerUid}": {
+      "schema": { "$ref": "#/entities/PrivateRole" },
+      "description": "Private role cards isolated per player UID."
+    },
+    "/matchRooms/{roomId}/playerStates/{playerUid}": {
+      "schema": { "$ref": "#/entities/PlayerMatchState" },
+      "description": "Real-time player movement, chair state, and scores inside a match room."
+    }
+  }
+}

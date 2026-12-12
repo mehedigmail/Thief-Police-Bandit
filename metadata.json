@@ -1,0 +1,6 @@
+{
+  "name": "চোর পুলিশ ডাকাত বাবু",
+  "description": "চার জনের অনলাইন মাল্টিপ্লেয়ার সোশ্যাল ডিডাকশন ও রোল-গেসিং গেম (Chor Police Dakat Babu)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
