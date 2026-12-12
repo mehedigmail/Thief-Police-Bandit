@@ -16,28 +16,123 @@
     color: #ffffff;
   }
   #gameBox {
+    position: fixed;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
   }
-  h1 {
-    font-size: 28px;
-    margin: 10px;
+  #title {
+    position: fixed;
+    top: 10px;
+    left: 0;
+    width: 100%;
     text-align: center;
-  }
-  p {
-    font-size: 16px;
-    margin: 5px;
+    font-size: 24px;
+    font-weight: bold;
+    text-shadow: 0 2px 4px #000000;
+    pointer-events: none;
   }
 </style>
 </head>
 <body>
-  <div id="gameBox">
-    <h1>চোর পুলিশ ডাকাত বাবু</h1>
-    <p>গেম তৈরি হচ্ছে...</p>
-  </div>
+  <div id="gameBox"></div>
+  <div id="title">চোর পুলিশ ডাকাত বাবু</div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+
+    var camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+
+    var renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.getElementById('gameBox').appendChild(renderer.domElement);
+
+    // আলো
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    var sun = new THREE.DirectionalLight(0xffffff, 0.6);
+    sun.position.set(5, 10, 5);
+    scene.add(sun);
+
+    // উঠানের মাটি
+    var ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshLambertMaterial({ color: 0x5cb85c })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    scene.add(ground);
+
+    // বাড়ির দেয়াল
+    var house = new THREE.Mesh(
+      new THREE.BoxGeometry(10, 4, 5),
+      new THREE.MeshLambertMaterial({ color: 0xf5deb3 })
+    );
+    house.position.set(0, 2, -7);
+    scene.add(house);
+
+    // বাড়ির ছাদ
+    var roof = new THREE.Mesh(
+      new THREE.ConeGeometry(7.5, 2.5, 4),
+      new THREE.MeshLambertMaterial({ color: 0xb5452d })
+    );
+    roof.rotation.y = Math.PI / 4;
+    roof.position.set(0, 5.25, -7);
+    scene.add(roof);
+
+    // বাড়ির দরজা
+    var door = new THREE.Mesh(
+      new THREE.BoxGeometry(1.4, 2.4, 0.2),
+      new THREE.MeshLambertMaterial({ color: 0x6b3e1f })
+    );
+    door.position.set(0, 1.2, -4.45);
+    scene.add(door);
+
+    // গোল টেবিল
+    var tableTop = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.5, 1.5, 0.2, 32),
+      new THREE.MeshLambertMaterial({ color: 0x8b5a2b })
+    );
+    tableTop.position.set(0, 1, 0);
+    scene.add(tableTop);
+
+    var tableLeg = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.2, 0.2, 1, 16),
+      new THREE.MeshLambertMaterial({ color: 0x6b3e1f })
+    );
+    tableLeg.position.set(0, 0.5, 0);
+    scene.add(tableLeg);
+
+    // চারটি চেয়ার
+    var chairColors = [0xe74c3c, 0x3498db, 0xf1c40f, 0x9b59b6];
+    for (var i = 0; i < 4; i++) {
+      var angle = i * Math.PI / 2 + Math.PI / 4;
+      var chair = new THREE.Mesh(
+        new THREE.BoxGeometry(0.8, 0.8, 0.8),
+        new THREE.MeshLambertMaterial({ color: chairColors[i] })
+      );
+      chair.position.set(Math.cos(angle) * 2.6, 0.4, Math.sin(angle) * 2.6);
+      scene.add(chair);
+    }
+
+    // ক্যামেরা ধীরে ঘুরবে
+    var time = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      time += 0.005;
+      camera.position.set(Math.sin(time) * 9, 5, Math.cos(time) * 9);
+      camera.lookAt(0, 1.5, -2);
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // ফোন ঘোরালে মাপ ঠিক করা
+    window.addEventListener('resize', function () {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
 </body>
 </html>
